@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioLearning - Tema 3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script type="text/javascript">
+        (function() {
+            emailjs.init({ publicKey: "3LjnpLaDboHWv0VPY" });
+        })();
+    </script>
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .iframe-container { position: relative; width: 100%; height: 75vh; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+        .nav-btn { transition: all 0.3s ease; border-bottom: 3px solid transparent; white-space: nowrap; }
+        .nav-btn:hover { transform: translateY(-2px); }
+        .nav-btn.active { border-color: #10b981; color: #10b981; }
+        @keyframes pulse-dot { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+        .dot-pulse { animation: pulse-dot 1.2s infinite; }
+        .question-img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 0.5rem 0; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans min-h-screen">
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex flex-col lg:flex-row justify-between items-center gap-4">
+                <div class="text-center lg:text-left">
+                    <h1 class="text-xl font-black text-emerald-600 tracking-tight">UNIDAD 3</h1>
+                    <p class="text-slate-500 font-bold text-xs uppercase">Tema 5.3: Procesos de investigación y redacción</p>
+                </div>
+                
+                <nav class="flex flex-wrap justify-center gap-1 md:gap-4">
+                    <button onclick="prepQuiz('deber', this)" class="nav-btn active px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📚</span> Deber
+                    </button>
+                    <button onclick="prepQuiz('evaluacion', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📝</span> Repaso
+                    </button>
+                    <button onclick="prepQuiz('extra', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📊</span> Evaluación
+                    </button>
+                    <button onclick="showSection('pdf', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>📋</span> Pizarra
+                    </button>
+                    <button onclick="showSection('video', this)" class="nav-btn px-3 py-2 font-bold text-slate-700 flex items-center gap-2">
+                        <span>🎥</span> Video
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+    <main id="app" class="max-w-5xl mx-auto p-6"></main>
+    <script>
+        const DRIVE_PDF_URL = "https://drive.google.com/file/d/1XTsKGSKHq35oVaBOklnuslQkhTs80KDi/view?usp=sharing";
+        const DRIVE_VIDEO_URL = "https://drive.google.com/file/d/1DUaT9YMibFkfOrRlU1RPoFQ0JUAiGl_v/view?usp=sharing";
+
+        // PRINCIPAL (Deber + Repaso) – 50 preguntas
+        const quizData = [
+  {
+    question: 'La lectura como base de la escritura<br>Indique si los siguientes enunciados son Verdaderos (V) o Falsos (F):<br>1. La escritura comienza con la redacción de las primeras palabras.<br>2. La lectura es un proceso recursivo durante la escritura.<br>3. El propósito de la lectura no influye en la selección de fuentes.<br>4. La lectura estratégica extrae ideas y marcos teóricos para el texto propio.',
+    options: [
+      'A) V-V-V-V',
+      'B) V-F-V-F',
+      'C) F-V-F-F',
+      'D) F-V-F-V'
+    ],
+    answer: 'D) F-V-F-V',
+    explanation: '1. Falso: La escritura no comienza con la redacción de las primeras palabras; inicia con la lectura, la planificación y la generación de ideas.<br>2. Verdadero: La lectura es un proceso recursivo porque se vuelve a las fuentes durante todo el proceso de escritura.<br>3. Falso: El propósito de la lectura sí determina qué fuentes se seleccionan.<br>4. Verdadero: La lectura estratégica permite extraer ideas, conceptos y marcos teóricos útiles para el propio texto.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Propósito de la lectura y escritura<br>Complete la analogía:<br>Leer para informar es a texto expositivo como leer para persuadir es a ________.',
+    options: [
+      'A) texto narrativo',
+      'B) texto argumentativo',
+      'C) texto poético',
+      'D) texto descriptivo'
+    ],
+    answer: 'B) texto argumentativo',
+    explanation: 'Leer con el propósito de informar genera textos expositivos. Leer con el propósito de persuadir genera textos argumentativos.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Criterios de confiabilidad de fuentes<br>¿Cuál NO es un criterio para evaluar la confiabilidad de una fuente?',
+    options: [
+      'A) Actualidad',
+      'B) Rigor metodológico',
+      'C) Número de imágenes',
+      'D) Autoridad del autor'
+    ],
+    answer: 'C) Número de imágenes',
+    explanation: 'La cantidad de imágenes no es un criterio de confiabilidad. Sí lo son la actualidad, el rigor metodológico y la autoridad del autor.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Proceso de investigación<br>Complete el texto: “La ________ de ideas mediante mapas mentales ayuda a organizar ________ y visualizar la ________ del texto.”',
+    options: [
+      'A) lluvia – autores – portada',
+      'B) asociación – conceptos – estructura',
+      'C) eliminación – dudas – conclusión',
+      'D) crítica – fuentes – introducción'
+    ],
+    answer: 'B) asociación – conceptos – estructura',
+    explanation: 'La asociación de ideas mediante mapas mentales ayuda a organizar conceptos y visualizar la estructura del texto.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Tipos de fuentes y sus usos<br>Relacione cada tipo de fuente con su característica principal:<br>1. Artículo científico → a) Desarrollo extenso y profundo de temas<br>2. Libro → b) Información actualizada y revisada por pares<br>3. Diccionario especializado → c) Datos confiables de organismos oficiales<br>4. Informe de organismo oficial → d) Definición de términos técnicos',
+    options: [
+      'A) 1b – 2a – 3d – 4c',
+      'B) 1a – 2b – 3c – 4d',
+      'C) 1d – 2c – 3b – 4a',
+      'D) 1c – 2d – 3a – 4b'
+    ],
+    answer: 'A) 1b – 2a – 3d – 4c',
+    explanation: 'Artículo científico = información actualizada y revisada por pares.<br>Libro = desarrollo extenso y profundo.<br>Diccionario especializado = definición de términos técnicos.<br>Informe de organismo oficial = datos confiables de fuentes oficiales.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Pasos iniciales de la investigación<br>Ordene los pasos iniciales para una investigación:<br>1. Delimitar el tema específico<br>2. Determinar el objetivo macro<br>3. Contextualizar el ámbito temático<br>4. Evaluar la confiabilidad de las fuentes',
+    options: [
+      'A) 1-2-3-4',
+      'B) 3-2-1-4',
+      'C) 2-1-3-4',
+      'D) 4-3-2-1'
+    ],
+    answer: 'C) 2-1-3-4',
+    explanation: 'Orden lógico: primero se determina el objetivo macro, luego se delimita el tema específico, se contextualiza el ámbito y finalmente se evalúan las fuentes.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Lectura recursiva<br>¿Por qué se dice que la lectura es un proceso recursivo?',
+    options: [
+      'A) Porque se lee una sola vez antes de escribir.',
+      'B) Porque solo se leen fuentes digitales.',
+      'C) Porque no influye en la escritura.',
+      'D) Porque se relee y se buscan nuevas fuentes durante la redacción.'
+    ],
+    answer: 'D) Porque se relee y se buscan nuevas fuentes durante la redacción.',
+    explanation: 'La lectura es recursiva porque se vuelve a las fuentes y se buscan nuevas a medida que se avanza en la escritura.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Evaluación de fuentes<br>Texto: “Un artículo sobre cambio climático publicado en 2005 en un blog personal, sin referencias ni autor identificado.”<br>¿Por qué esta fuente NO es confiable?',
+    options: [
+      'A) Por su antigüedad, falta de autor y referencias.',
+      'B) Porque está en un blog.',
+      'C) Porque habla de cambio climático.',
+      'D) Porque está en internet.'
+    ],
+    answer: 'A) Por su antigüedad, falta de autor y referencias.',
+    explanation: 'La fuente carece de actualidad (2005), de autor identificado y de referencias, lo que la hace poco confiable.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Fuentes confiables en internet<br>¿Cuál de estos dominios es generalmente más confiable para investigación académica?',
+    options: [
+      'A) .com',
+      'B) .edu',
+      'C) .net',
+      'D) .biz'
+    ],
+    answer: 'B) .edu',
+    explanation: 'Los dominios .edu pertenecen a instituciones educativas y suelen ser más confiables para investigación académica.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Criterios de autoría<br>Seleccione dos criterios para evaluar la autoría de una fuente:<br>1. Número de páginas<br>2. Trayectoria y credibilidad<br>3. Color de la portada<br>4. Afiliación institucional',
+    options: [
+      'A) 1 y 2',
+      'B) 2 y 3',
+      'C) 3 y 4',
+      'D) 2 y 4'
+    ],
+    answer: 'D) 2 y 4',
+    explanation: 'Los criterios válidos son la trayectoria y credibilidad del autor, y su afiliación institucional. El número de páginas o el color de la portada no son criterios de autoría.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Técnicas de generación de ideas<br>Seleccione tres técnicas para generar ideas propias a partir de la lectura:<br>1. Lluvia de ideas<br>2. Copiar literalmente<br>3. Elaborar mapas mentales<br>4. Consultar fuentes especializadas<br>5. Evitar esquemas<br>6. Ignorar posturas contrarias',
+    options: [
+      'A) 1, 3, 4',
+      'B) 2, 4, 6',
+      'C) 3, 5, 6',
+      'D) 1, 2, 5'
+    ],
+    answer: 'A) 1, 3, 4',
+    explanation: 'Las técnicas válidas son: lluvia de ideas, elaborar mapas mentales y consultar fuentes especializadas. Copiar literalmente, evitar esquemas o ignorar posturas contrarias no generan ideas propias.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Actualidad de las fuentes<br>Causa: Un estudiante usa datos estadísticos de 1980 para analizar el uso de redes sociales en 2023.<br>Efecto: …',
+    options: [
+      'A) Su investigación será actual y relevante.',
+      'B) La fuente se considerará confiable.',
+      'C) Sus conclusiones carecerán de vigencia.',
+      'D) El trabajo será más original.'
+    ],
+    answer: 'C) Sus conclusiones carecerán de vigencia.',
+    explanation: 'Usar datos de 1980 para un fenómeno de 2023 genera conclusiones desactualizadas y sin vigencia.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Definición de escritura<br>Ordene las palabras para formar una definición clave:<br>“proceso – escritura – la – es – un – complejo”',
+    options: [
+      'A) La escritura es un proceso complejo.',
+      'B) Un proceso complejo es la escritura.',
+      'C) La escritura compleja es un proceso.',
+      'D) Un proceso es la escritura compleja.'
+    ],
+    answer: 'A) La escritura es un proceso complejo.',
+    explanation: 'El orden correcto de las palabras forma la definición: “La escritura es un proceso complejo.”',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Evaluación de contenido<br>Si un texto tiene párrafos confusos y sin conexión, ¿qué criterio de calidad no se cumple?',
+    options: [
+      'A) Actualidad',
+      'B) Amplitud',
+      'C) Exactitud',
+      'D) Organización'
+    ],
+    answer: 'D) Organización',
+    explanation: 'Párrafos confusos y sin conexión indican falta de organización del texto.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Fuentes bibliográficas<br>Indique si los siguientes enunciados son Verdaderos (V) o Falsos (F):<br>1. Los artículos de revistas científicas suelen ser revisados por pares.<br>2. Las tesis no son útiles para investigación por ser trabajos estudiantiles.<br>3. Los diccionarios especializados definen términos técnicos.<br>4. Los medios periodísticos siempre son fuentes confiables para ciencia.',
+    options: [
+      'A) F-V-F-V',
+      'B) V-V-F-F',
+      'C) V-F-V-F',
+      'D) F-F-V-V'
+    ],
+    answer: 'C) V-F-V-F',
+    explanation: '1. Verdadero: Los artículos científicos suelen ser revisados por pares.<br>2. Falso: Las tesis sí son útiles para la investigación.<br>3. Verdadero: Los diccionarios especializados definen términos técnicos.<br>4. Falso: Los medios periodísticos no siempre son confiables para temas científicos.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Búsqueda de fuentes<br>Complete la analogía: Google Académico es a artículos científicos como PubMed es a ________.',
+    options: [
+      'A) noticias',
+      'B) medicina',
+      'C) literatura',
+      'D) historia'
+    ],
+    answer: 'B) medicina',
+    explanation: 'Google Académico indexa artículos científicos en general; PubMed está especializado en medicina y ciencias de la salud.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Elementos paratextuales<br>¿Cuál NO es un elemento paratextual que ayuda a evaluar una fuente?',
+    options: [
+      'A) Resumen',
+      'B) Índice',
+      'C) Color de la tinta',
+      'D) Introducción'
+    ],
+    answer: 'C) Color de la tinta',
+    explanation: 'El color de la tinta no es un elemento paratextual útil. Sí lo son el resumen, el índice y la introducción.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Criterios de calidad de la información<br>Complete: “La ________ de un texto se refiere a la veracidad y precisión de la información, mientras que la ________ evalúa si está vigente.”',
+    options: [
+      'A) claridad – organización',
+      'B) exactitud – actualidad',
+      'C) amplitud – exactitud',
+      'D) organización – claridad'
+    ],
+    answer: 'B) exactitud – actualidad',
+    explanation: 'La exactitud se refiere a la veracidad y precisión de la información; la actualidad evalúa si la información está vigente.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Espacios de búsqueda de fuentes<br>Relacione cada espacio con su característica:<br>1. Repositorio institucional → a) Indexa artículos y tesis académicas<br>2. Google Scholar → b) Publica informes y estadísticas oficiales<br>3. Sitio web de la OMS → c) Ofrece materiales curados por universidades',
+    options: [
+      'A) 1c – 2a – 3b',
+      'B) 1a – 2b – 3c',
+      'C) 1b – 2c – 3a',
+      'D) 1c – 2b – 3a'
+    ],
+    answer: 'A) 1c – 2a – 3b',
+    explanation: 'Repositorio institucional = materiales curados por universidades.<br>Google Scholar = indexa artículos y tesis académicas.<br>Sitio de la OMS = publica informes y estadísticas oficiales.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Proceso de escritura recursiva<br>Ordene el proceso recursivo de lectura-escritura:<br>1. Redactar primeras versiones<br>2. Identificar vacíos de información<br>3. Leer fuentes seleccionadas<br>4. Buscar nuevas fuentes',
+    options: [
+      'A) 3-1-2-4',
+      'B) 1-2-3-4',
+      'C) 2-3-1-4',
+      'D) 4-3-2-1'
+    ],
+    answer: 'A) 3-1-2-4',
+    explanation: 'Proceso recursivo: leer fuentes seleccionadas → redactar primeras versiones → identificar vacíos de información → buscar nuevas fuentes.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Pensamiento crítico en la era digital<br>Según Cassany (2006), ¿por qué es esencial el pensamiento crítico al buscar información en internet?',
+    options: [
+      'A) Porque toda la información en internet es confiable.',
+      'B) Porque hay mezcla de información valiosa y basura.',
+      'C) Porque los filtros automáticos son muy efectivos.',
+      'D) Porque no existen fuentes no confiables.'
+    ],
+    answer: 'B) Porque hay mezcla de información valiosa y basura.',
+    explanation: 'Según Cassany (2006), en internet convive información de calidad con “basura”, por lo que el pensamiento crítico es imprescindible.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Evaluación de autoría<br>Texto: “Un libro de sociología publicado por la editorial ‘Santillana’, escrito por un autor con PhD y varias publicaciones en el área.”<br>¿Por qué esta fuente es probablemente confiable?',
+    options: [
+      'A) Por el color de la portada.',
+      'B) Por ser un libro de sociología.',
+      'C) Por tener muchas páginas.',
+      'D) Por la editorial prestigiosa y autor con credenciales.'
+    ],
+    answer: 'D) Por la editorial prestigiosa y autor con credenciales.',
+    explanation: 'La combinación de una editorial reconocida y un autor con PhD y publicaciones en el área otorga alta confiabilidad a la fuente.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Claridad en los textos<br>¿Qué indica la claridad en un texto?',
+    options: [
+      'A) Uso de vocabulario preciso y estructuras comprensibles',
+      'B) Abundancia de datos estadísticos',
+      'C) Longitud extensa del texto',
+      'D) Falta de títulos y subtítulos'
+    ],
+    answer: 'A) Uso de vocabulario preciso y estructuras comprensibles',
+    explanation: 'La claridad se logra mediante un vocabulario preciso y estructuras sintácticas comprensibles.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Criterios para fuentes digitales<br>Seleccione dos criterios para evaluar fuentes en internet:<br>1. Número de imágenes<br>2. Actualización de la página<br>3. Dominio (.edu, .gov)<br>4. Cantidad de publicidad',
+    options: [
+      'A) 1 y 2',
+      'B) 3 y 4',
+      'C) 2 y 3',
+      'D) 1 y 4'
+    ],
+    answer: 'C) 2 y 3',
+    explanation: 'Los criterios válidos son la fecha de actualización de la página y el tipo de dominio (.edu, .gov). El número de imágenes o la cantidad de publicidad no son criterios de confiabilidad.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Elementos para analizar un texto<br>Seleccione tres elementos para analizar la calidad de un texto:<br>1. Claridad<br>2. Organización<br>3. Número de párrafos<br>4. Actualidad<br>5. Color de letra<br>6. Amplitud',
+    options: [
+      'A) 2, 3, 6',
+      'B) 3, 5, 6',
+      'C) 1, 4, 5',
+      'D) 1, 2, 4'
+    ],
+    answer: 'D) 1, 2, 4',
+    explanation: 'Los elementos clave de calidad son claridad, organización y actualidad. El número de párrafos o el color de letra no son criterios de calidad.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Uso de fuentes sin autor<br>Causa: Un estudiante usa una fuente sin autor en su investigación.<br>Efecto: …',
+    options: [
+      'A) Su trabajo gana rigor académico.',
+      'B) La confiabilidad de su investigación disminuye.',
+      'C) La fuente se considera más válida.',
+      'D) El trabajo es más original.'
+    ],
+    answer: 'B) La confiabilidad de su investigación disminuye.',
+    explanation: 'Una fuente sin autor reduce el rigor y la confiabilidad del trabajo académico.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Importancia de la lectura<br>Ordene: “base – lectura – la – es – escritura – de – la”',
+    options: [
+      'A) La lectura es base de la escritura.',
+      'B) La base de la escritura es la lectura.',
+      'C) La escritura es base de la lectura.',
+      'D) Base de la escritura la lectura es.'
+    ],
+    answer: 'A) La lectura es base de la escritura.',
+    explanation: 'El orden correcto forma la idea central: “La lectura es base de la escritura.”',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Pertinencia de fuentes<br>Si una investigación es sobre “impacto del COVID-19 en educación 2023”, ¿qué fuente es más pertinente?',
+    options: [
+      'A) Un artículo de 2010 sobre educación virtual.',
+      'B) Un blog personal de 2021 sin referencias.',
+      'C) Un informe de la UNESCO de 2022 sobre educación post-pandemia.',
+      'D) Un libro de 2005 sobre historia de la educación.'
+    ],
+    answer: 'C) Un informe de la UNESCO de 2022 sobre educación post-pandemia.',
+    explanation: 'Es la fuente más pertinente por su temática, actualidad y autoridad institucional.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Evaluación de contenido<br>Indique si los siguientes enunciados son Verdaderos (V) o Falsos (F):<br>1. La amplitud de un texto se refiere a su profundidad y cobertura del tema.<br>2. La exactitud asegura que la información sea verificable.<br>3. La organización no influye en la comprensión.<br>4. La claridad se logra con párrafos largos y complejos.',
+    options: [
+      'A) V-V-F-F',
+      'B) F-F-V-V',
+      'C) V-F-V-F',
+      'D) F-V-F-V'
+    ],
+    answer: 'A) V-V-F-F',
+    explanation: '1. Verdadero: Amplitud se refiere a profundidad y cobertura del tema.<br>2. Verdadero: Exactitud implica que la información sea verificable.<br>3. Falso: La organización sí influye en la comprensión.<br>4. Falso: La claridad no se logra con párrafos largos y complejos.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Recursividad lectura-escritura<br>Complete la analogía: Leer es a escribir como ________ es a ________.',
+    options: [
+      'A) correr – saltar',
+      'B) dormir – soñar',
+      'C) comer – digerir',
+      'D) escuchar – hablar'
+    ],
+    answer: 'D) escuchar – hablar',
+    explanation: 'La analogía más cercana al proceso recursivo de lectura-escritura es la de escuchar-hablar, dos procesos comunicativos interrelacionados.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Herramientas de organización de ideas<br>¿Cuál NO es una herramienta para organizar ideas antes de escribir?',
+    options: [
+      'A) Mapa mental',
+      'B) Lluvia de ideas',
+      'C) Copiar y pegar texto',
+      'D) Esquema'
+    ],
+    answer: 'C) Copiar y pegar texto',
+    explanation: 'Copiar y pegar no es una herramienta de organización de ideas; es una práctica de copia o plagio.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Proceso de escritura<br>Complete: “La escritura académica se construye sobre la base de una lectura ________ y ________ de fuentes confiables.”',
+    options: [
+      'A) rápida – superficial',
+      'B) selectiva – estratégica',
+      'C) aleatoria – extensa',
+      'D) pasiva – repetitiva'
+    ],
+    answer: 'B) selectiva – estratégica',
+    explanation: 'La escritura académica se basa en una lectura selectiva y estratégica de fuentes confiables.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Criterios de evaluación de fuentes<br>Relacione cada criterio con su definición:<br>1. Actualidad → a) Veracidad y precisión de la información<br>2. Amplitud → b) Vigencia de la información<br>3. Exactitud → c) Profundidad y cobertura del tema',
+    options: [
+      'A) 1b – 2c – 3a',
+      'B) 1a – 2b – 3c',
+      'C) 1c – 2a – 3b',
+      'D) 1b – 2a – 3c'
+    ],
+    answer: 'A) 1b – 2c – 3a',
+    explanation: 'Actualidad = vigencia de la información.<br>Amplitud = profundidad y cobertura del tema.<br>Exactitud = veracidad y precisión de la información.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Fases de la escritura basada en lectura<br>Ordene las fases:<br>1. Generar ideas propias<br>2. Seleccionar fuentes confiables<br>3. Redactar y complementar con nuevas lecturas<br>4. Definir propósito de lectura',
+    options: [
+      'A) 2-1-4-3',
+      'B) 1-2-3-4',
+      'C) 4-2-1-3',
+      'D) 4-1-2-3'
+    ],
+    answer: 'C) 4-2-1-3',
+    explanation: 'Orden correcto: definir el propósito de lectura → seleccionar fuentes confiables → generar ideas propias → redactar y complementar con nuevas lecturas.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Valor académico de las fuentes<br>¿Por qué es importante que una fuente tenga referencias bibliográficas?',
+    options: [
+      'A) Porque ocupa más espacio.',
+      'B) Porque hace el texto más colorido.',
+      'C) Porque es obligatorio en todos los textos.',
+      'D) Porque permite verificar y profundizar la información.'
+    ],
+    answer: 'D) Porque permite verificar y profundizar la información.',
+    explanation: 'Las referencias bibliográficas permiten comprobar y ampliar la información presentada.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Evaluación de sitio web<br>Texto: “Un sitio web con dominio .gov, actualizado en 2023, con estadísticas oficiales y sección de referencias.” ¿Por qué esta fuente es confiable?',
+    options: [
+      'A) Porque tiene muchos colores.',
+      'B) Porque está en internet.',
+      'C) Porque no tiene autor.',
+      'D) Por el dominio oficial, actualización y referencias.'
+    ],
+    answer: 'D) Por el dominio oficial, actualización y referencias.',
+    explanation: 'El dominio .gov, la actualización reciente y la presencia de referencias son indicadores claros de confiabilidad.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Contraste de fuentes<br>¿Por qué se recomienda contrastar múltiples fuentes?',
+    options: [
+      'A) Para identificar sesgos y verificar datos.',
+      'B) Para repetir la misma información.',
+      'C) Para aumentar la longitud del trabajo.',
+      'D) Para evitar la lectura profunda.'
+    ],
+    answer: 'A) Para identificar sesgos y verificar datos.',
+    explanation: 'Contrastar fuentes permite detectar sesgos, inconsistencias y validar la información.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Elementos de un texto confiable<br>Seleccione dos elementos que debe tener un texto confiable:<br>1. Autor anónimo<br>2. Fecha de publicación<br>3. Lenguaje claro y organizado<br>4. Falta de referencias',
+    options: [
+      'A) 1 y 2',
+      'B) 2 y 3',
+      'C) 3 y 4',
+      'D) 1 y 4'
+    ],
+    answer: 'B) 2 y 3',
+    explanation: 'Un texto confiable debe tener fecha de publicación y un lenguaje claro y organizado. Autor anónimo o falta de referencias son debilidades.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Fuentes académicas recomendadas<br>Seleccione tres fuentes recomendadas para investigación académica:<br>1. Redes sociales<br>2. Artículos de revistas científicas<br>3. Libros académicos<br>4. Blogs personales<br>5. Tesis<br>6. Foros anónimos',
+    options: [
+      'A) 2, 3, 5',
+      'B) 1, 4, 6',
+      'C) 3, 5, 6',
+      'D) 1, 2, 4'
+    ],
+    answer: 'A) 2, 3, 5',
+    explanation: 'Las fuentes académicas recomendadas son artículos de revistas científicas, libros académicos y tesis. Redes sociales, blogs personales y foros anónimos no lo son.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Rigor metodológico<br>Causa: Una fuente presenta metodología transparente y datos verificables.<br>Efecto: …',
+    options: [
+      'A) La fuente pierde confiabilidad.',
+      'B) La fuente se vuelve obsoleta.',
+      'C) La fuente gana rigor y validez.',
+      'D) La fuente es subjetiva.'
+    ],
+    answer: 'C) La fuente gana rigor y validez.',
+    explanation: 'Una metodología transparente y datos verificables aumentan el rigor y la validez de la fuente.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Concepto de recursividad<br>Ordene: “lectura – escritura – entre – ir – venir – y – un – es – proceso”',
+    options: [
+      'A) La lectura y escritura son un proceso de ir y venir.',
+      'B) Un proceso de ir y venir es entre lectura y escritura.',
+      'C) Entre lectura y escritura es un proceso de ir y venir.',
+      'D) La escritura y lectura son un proceso de ir y venir.'
+    ],
+    answer: 'A) La lectura y escritura son un proceso de ir y venir.',
+    explanation: 'El orden correcto expresa la idea de recursividad: “La lectura y escritura son un proceso de ir y venir.”',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Actualidad en Ciencias Sociales<br>En una investigación sobre “movimientos sociales 2023”, ¿qué fuente es menos apropiada?',
+    options: [
+      'A) Un libro de 1990 sobre protestas históricas.',
+      'B) Un artículo de 2023 en revista indexada.',
+      'C) Un informe de CEPAL de 2022.',
+      'D) Una tesis de 2021 sobre protestas recientes.'
+    ],
+    answer: 'A) Un libro de 1990 sobre protestas históricas.',
+    explanation: 'Un libro de 1990 es el menos apropiado por su falta de actualidad para un tema centrado en 2023.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Evaluación de fuentes en internet<br>Indique si los siguientes enunciados son Verdaderos (V) o Falsos (F):<br>1. Los sitios .edu son siempre confiables.<br>2. La fecha de actualización no es importante.<br>3. La transparencia incluye información de contacto.<br>4. Los sitios con mucha publicidad son ideales para académicos.',
+    options: [
+      'A) V-F-V-F',
+      'B) F-V-F-V',
+      'C) V-V-F-F',
+      'D) F-F-V-F'
+    ],
+    answer: 'D) F-F-V-F',
+    explanation: '1. Falso: Los sitios .edu no son siempre confiables; hay que evaluarlos.<br>2. Falso: La fecha de actualización sí es importante.<br>3. Verdadero: La transparencia incluye información de contacto.<br>4. Falso: Mucha publicidad suele ser un indicador negativo.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Selección de fuentes<br>Complete la analogía: Editorial prestigiosa es a calidad como autor reconocido es a ________.',
+    options: [
+      'A) anonimato',
+      'B) autoridad',
+      'C) actualidad',
+      'D) ambigüedad'
+    ],
+    answer: 'B) autoridad',
+    explanation: 'Una editorial prestigiosa se asocia a calidad; un autor reconocido se asocia a autoridad.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Técnicas de generación de ideas<br>¿Cuál NO es una técnica para producir ideas propias?',
+    options: [
+      'A) Brainstorming',
+      'B) Mapas mentales',
+      'C) Copiar párrafos enteros',
+      'D) Consultar fuentes especializadas'
+    ],
+    answer: 'C) Copiar párrafos enteros',
+    explanation: 'Copiar párrafos enteros no produce ideas propias; es una práctica de copia.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Evaluación de contenido<br>Complete: “La ________ de un texto se evalúa por la presencia de títulos, subtítulos y una secuencia ________ de ideas.”',
+    options: [
+      'A) claridad – aleatoria',
+      'B) organización – lógica',
+      'C) actualidad – desactualizada',
+      'D) exactitud – verificable'
+    ],
+    answer: 'B) organización – lógica',
+    explanation: 'La organización se evalúa por la presencia de títulos, subtítulos y una secuencia lógica de ideas.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Problemas en la era digital<br>Relacione cada problema con su descripción:<br>1. Información basura → a) Falta de filtros automáticos en internet<br>2. Piloto automático → b) Buscar sin criterio crítico<br>3. Sesgo comercial → c) Contenido no confiable o irrelevante',
+    options: [
+      'A) 1c – 2b – 3a',
+      'B) 1a – 2c – 3b',
+      'C) 1b – 2a – 3c',
+      'D) 1c – 2a – 3b'
+    ],
+    answer: 'A) 1c – 2b – 3a',
+    explanation: 'Información basura = contenido no confiable o irrelevante.<br>Piloto automático = buscar sin criterio crítico.<br>Sesgo comercial se asocia a la falta de filtros automáticos efectivos en el contexto de las opciones.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Proceso de análisis de fuentes<br>Ordene los pasos para analizar una fuente:<br>1. Evaluar autor y editorial<br>2. Revisar actualidad y rigor<br>3. Leer resumen e introducción<br>4. Verificar organización y claridad',
+    options: [
+      'A) 3-1-2-4',
+      'B) 1-2-3-4',
+      'C) 2-3-1-4',
+      'D) 4-3-2-1'
+    ],
+    answer: 'A) 3-1-2-4',
+    explanation: 'Orden práctico: leer resumen e introducción → evaluar autor y editorial → revisar actualidad y rigor → verificar organización y claridad.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Contribución original<br>¿Cómo se logra una contribución original en un texto académico?',
+    options: [
+      'A) Repitiendo lo que dicen otras fuentes.',
+      'B) Contrastando posturas e identificando debates abiertos.',
+      'C) Copiando ideas sin citar.',
+      'D) Evitando la lectura de otros autores.'
+    ],
+    answer: 'B) Contrastando posturas e identificando debates abiertos.',
+    explanation: 'La contribución original se logra contrastando posturas e identificando debates abiertos, no repitiendo ni copiando.',
+    multi: 'OFF',
+    maxSelect: 1
+  },
+  {
+    question: 'Pertinencia temática<br>Texto: “Una investigación sobre ‘deserción escolar en Ecuador’ usa un artículo sobre ‘historia antigua de Roma’.”<br>¿Por qué el artículo es poco pertinente?',
+    options: [
+      'A) Porque está en inglés.',
+      'B) Porque es demasiado actual.',
+      'C) Porque no se relaciona con el tema específico.',
+      'D) Porque tiene muchos autores.'
+    ],
+    answer: 'C) Porque no se relaciona con el tema específico.',
+    explanation: 'El artículo sobre historia antigua de Roma no tiene relación temática con la deserción escolar en Ecuador, por lo que carece de pertinencia.',
+    multi: 'OFF',
+    maxSelect: 1
+  }
+];
+
+        // Evaluación – 16 preguntas (placeholders)
+        const quizDataExtra = [
+           { question: '¿Cuál es el primer momento fundamental en cualquier proceso de escritura académica o profesional?', options: ['La redacción de las primeras oraciones', 'La corrección gramatical', 'La lectura selectiva y estratégica', 'La elección del título'], answer: 'La lectura selectiva y estratégica', explanation: 'La escritura no comienza con la redacción, sino con una fase previa de lectura crítica y selectiva. Es a través de la lectura que se recopila, analiza y organiza la información necesaria para construir un texto coherente, fundamentado y relevante. Sin una base de lectura adecuada, es difícil producir contenidos de calidad.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Al definir el propósito de la lectura previa a la escritura, ¿qué aspecto NO es esencial considerar?', options: ['El objetivo macro del texto (informar, persuadir, reflexionar)', 'La delimitación del tema específico', 'El número exacto de páginas a escribir', 'La contextualización del ámbito temático (disciplina, enfoque)'], answer: 'El número exacto de páginas a escribir', explanation: 'Mientras que definir el objetivo, acotar el tema y contextualizar el ámbito son pasos clave para orientar la lectura, la extensión del texto es una decisión posterior que no determina la selección de fuentes ni la estrategia de lectura inicial.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál de los siguientes NO es un criterio válido para evaluar la confiabilidad de una fuente?', options: ['La popularidad del autor en redes sociales', 'La trayectoria y formación del autor', 'La actualidad de la información', 'El rigor metodológico empleado'], answer: 'La popularidad del autor en redes sociales', explanation: 'La confiabilidad de una fuente se basa en criterios académicos y objetivos como la autoridad del autor, la actualidad, el rigor metodológico y la reputación de la editorial o institución. La popularidad en redes sociales no garantiza validez académica.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Si encuentras un artículo sobre inteligencia artificial publicado en 2010, ¿qué debes considerar antes de usarlo?', options: ['Descartarlo automáticamente por ser antiguo', 'Usarlo solo si es un texto fundacional o clásico en el área', 'Citarlo únicamente si el autor es famoso', 'Incluirlo sin revisar su vigencia'], answer: 'Usarlo solo si es un texto fundacional o clásico en el área', explanation: 'En áreas de rápida evolución como la tecnología, la actualidad es crucial. Sin embargo, algunos textos antiguos pueden ser referentes fundacionales o clásicos que conservan valor teórico. La decisión debe basarse en la naturaleza del tema y el objetivo del escrito.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál de estos géneros textuales es más adecuado para obtener un marco teórico profundo sobre un tema?', options: ['Un libro académico de una editorial especializada', 'Un artículo de opinión en un periódico', 'Un hilo de discusión en un foro en línea', 'Un boletín informativo de una empresa'], answer: 'Un libro académico de una editorial especializada', explanation: 'Los libros académicos suelen ofrecer desarrollos extensos, profundos y bien estructurados sobre un tema, ideal para construir marcos teóricos. Suelen pasar por procesos editoriales rigurosos, a diferencia de fuentes como foros o boletines comerciales.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Al buscar fuentes en internet, ¿qué tipo de dominio suele ser más confiable para información académica o oficial?', options: ['.com', '.edu o .gov', '.net', '.blog'], answer: '.edu o .gov', explanation: 'Los dominios .edu (instituciones educativas) y .gov (entidades gubernamentales) suelen corresponder a organizaciones que publican información verificada y con respaldo institucional, a diferencia de dominios comerciales (.com) o personales (.blog).', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Qué técnica es útil para generar ideas propias a partir de la lectura de fuentes?', options: ['Copiar párrafos completos de diferentes autores', 'Evitar contrastar posturas para no confundirse', 'Realizar una lluvia de ideas sin juzgarlas inicialmente', 'Usar solo una fuente para mantener la coherencia'], answer: 'Realizar una lluvia de ideas sin juzgarlas inicialmente', explanation: 'La lluvia de ideas permite liberar la creatividad, explorar ángulos no previstos y conectar conceptos a partir de lo leído. Es un paso esencial para procesar la información y generar aportaciones originales antes de organizar el texto.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Un texto claro y bien organizado se caracteriza por:', options: ['Párrafos largos y sin subtítulos para demostrar profundidad', 'Uso exclusivo de tecnicismos complejos', 'Estructura lógica con introducción, desarrollo y conclusión', 'Evitar cualquier tipo de ejemplo o caso práctico'], answer: 'Estructura lógica con introducción, desarrollo y conclusión', explanation: 'La claridad y organización de un texto dependen de una estructura coherente que guíe al lector, uso de encabezados, transiciones fluidas y lenguaje accesible. Los párrafos largos y el lenguaje excesivamente técnico suelen dificultar la comprensión.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Si una fuente no incluye bibliografía ni referencias, ¿qué implica esto sobre su confiabilidad?', options: ['No afecta su confiabilidad si el contenido parece lógico', 'La hace automáticamente confiable por ser original', 'Indica que es una fuente de primera mano y por tanto más valiosa', 'Reduce su confiabilidad porque no permite verificar la información'], answer: 'Reduce su confiabilidad porque no permite verificar la información', explanation: 'Una fuente confiable debe permitir la verificación de la información a través de referencias o citas. La ausencia de bibliografía dificulta contrastar datos, evaluar el rigor y profundizar en los temas, lo que debilita su validez académica.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Qué acción es parte del "ciclo recursivo" entre lectura y escritura?', options: ['Releer y buscar nuevas fuentes durante la redacción para aclarar dudas', 'Leer todo el material antes de empezar a escribir, sin volver atrás', 'Escribir primero y buscar fuentes después para justificar lo escrito', 'Evitar nuevas lecturas para no desviarse del plan inicial'], answer: 'Releer y buscar nuevas fuentes durante la redacción para aclarar dudas', explanation: 'La lectura y la escritura son procesos que se retroalimentan. Durante la redacción pueden surgir vacíos, nuevas preguntas o la necesidad de más apoyo, lo que lleva a nuevas rondas de lectura. Este ciclo enriquece y fortalece el texto final.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Al evaluar la "amplitud" de un texto, ¿qué se está analizando?', options: ['La cantidad de páginas que tiene', 'La profundidad y cobertura del tema, incluyendo múltiples perspectivas', 'La popularidad del autor en medios académicos', 'La cantidad de imágenes y gráficos incluidos'], answer: 'La profundidad y cobertura del tema, incluyendo múltiples perspectivas', explanation: 'La amplitud se refiere a si el texto aborda el tema con suficiente detalle, cubre aspectos relevantes y ofrece una visión completa, posiblemente integrando diferentes enfoques. No se trata solo de extensión, sino de riqueza y diversidad en el tratamiento.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Cuál de estas fuentes sería más adecuada para obtener datos estadísticos oficiales sobre educación en Ecuador?', options: ['Un blog personal de un docente', 'Un artículo de opinión en una revista cultural', 'Un libro de texto de una editorial internacional', 'Un informe publicado por el Ministerio de Educación del Ecuador'], answer: 'Un informe publicado por el Ministerio de Educación del Ecuador', explanation: 'Los organismos oficiales como ministerios suelen publicar informes, estadísticas y boletines con datos confiables y actualizados, respaldados por metodologías transparentes. Otras fuentes como blogs o artículos de opinión pueden no ofrecer datos verificables.', multi: 'OFF', maxSelect: 1 },
+            { question: 'Si un texto tiene muchos errores factuales y contradicciones internas, ¿qué criterio de calidad está fallando?', options: ['Claridad', 'Actualidad', 'Exactitud', 'Organización'], answer: 'Exactitud', explanation: 'La exactitud se refiere a la veracidad y precisión de la información. Errores factuales, datos incorrectos o contradicciones indican falta de exactitud, lo que compromete seriamente la confiabilidad del texto, independientemente de su claridad u organización.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Por qué es importante contrastar la información con varias fuentes?', options: ['Para verificar consistencia, detectar sesgos y obtener una visión más completa', 'Para aumentar artificialmente el número de referencias', 'Para copiar contenido diverso y evitar la originalidad', 'Para demostrar que se ha leído mucho sobre el tema'], answer: 'Para verificar consistencia, detectar sesgos y obtener una visión más completa', explanation: 'Contrastar múltiples fuentes confiables permite triangular información, identificar posibles sesgos, confirmar datos y enriquecer el análisis. Es una práctica fundamental para asegurar la solidez y objetividad de un trabajo escrito.', multi: 'OFF', maxSelect: 1 },
+            { question: '¿Qué representa mejor la idea de que "escribir bien requiere, primero, leer con inteligencia"?', options: ['Que se debe memorizar todo lo leído', 'Que la lectura debe ser estratégica, crítica y orientada a un propósito', 'Que solo se deben leer textos breves y sencillos', 'Que la cantidad de lectura es más importante que la calidad'], answer: 'Que la lectura debe ser estratégica, crítica y orientada a un propósito', explanation: 'Esta frase resume que la escritura de calidad se construye sobre una lectura que no es pasiva, sino selectiva, analítica y alineada con los objetivos del texto. Implica evaluar fuentes, generar ideas propias y usar la lectura como base para la creación original.', multi: 'OFF', maxSelect: 1 },
+            { question: 'En un proceso de investigación sobre "impacto de las redes sociales en la salud mental de adolescentes", ¿cuál sería el paso inicial más adecuado?', options: ['Empezar a escribir inmediatamente las propias opiniones', 'Buscar en redes sociales comentarios de adolescentes', 'Copiar un artículo antiguo sobre el tema y actualizarlo', 'Definir el propósito del texto y buscar fuentes confiables (estudios, informes, artículos académicos)'], answer: 'Definir el propósito del texto y buscar fuentes confiables (estudios, informes, artículos académicos)', explanation: 'Todo proceso serio de investigación y redacción comienza definiendo el objetivo (¿informar? ¿analizar? ¿proponer?) y realizando una búsqueda estratégica de fuentes confiables y relevantes. Esto proporciona la base evidencial necesaria antes de cualquier redacción.', multi: 'OFF', maxSelect: 1 },
+        ];
+
+        // ========== CONFIGURACIÓN DEL TEMPORIZADOR DE EVALUACIÓN ==========
+        const EVAL_TIMER_SECONDS = 960;
+
+        const EVAL_TIMER_PHASES = [
+            { minSeconds: 480, colorClass: 'text-emerald-600 bg-emerald-50 border-emerald-300' },
+            { minSeconds: 60,  colorClass: 'text-amber-600 bg-amber-50 border-amber-300' },
+            { minSeconds: 0,   colorClass: 'text-red-600 bg-red-50 border-red-300' }
+        ];
+        // ==================================================================
+
+        let state = {
+            currentMode: 'deber',
+            view: 'quiz_home',
+            studentName: '',
+            studentEmail: '',
+            activeQuestions: [],
+            currentQuestion: 0,
+            score: 0,
+            selectedAnswer: null,
+            isAnswerCorrect: null,
+            emailStatus: null,
+            emailAnalysis: null,
+            emailAnalysisMsg: '',
+            timeLeft: 0
+        };
+
+        let timerInterval = null;
+
+        const disposableDomains = [
+            'tempmail.com','temp-mail.org','guerrillamail.com','10minutemail.com','mailinator.com',
+            'yopmail.com','throwawaymail.com','fakeinbox.com','trashmail.com','getnada.com',
+            'maildrop.cc','dispostable.com','sharklasers.com','guerrillamailblock.com'
+        ];
+        const trustedProviders = [
+            'gmail.com','googlemail.com','hotmail.com','hotmail.es','hotmail.co.uk','outlook.com',
+            'outlook.es','live.com','msn.com','yahoo.com','yahoo.es','icloud.com','me.com',
+            'protonmail.com','proton.me','aol.com','zoho.com','gmx.com','mail.com'
+        ];
+
+        function isValidEmailFormat(email) {
+            const re = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+            return re.test(email) && email.length <= 254 && !email.includes('..') && !email.startsWith('.') && !email.endsWith('.');
+        }
+
+        function analyzeEmail(email) {
+            const lower = email.toLowerCase().trim();
+            if (!lower) return { valid: false, msg: 'Escribe un correo electrónico.' };
+            if (!isValidEmailFormat(lower)) return { valid: false, msg: 'Formato inválido. Revisa que tenga @ y un dominio correcto.' };
+            const domain = lower.split('@')[1];
+            if (!domain || domain.length < 3) return { valid: false, msg: 'Dominio incompleto o inválido.' };
+            if (disposableDomains.some(d => domain === d || domain.endsWith('.' + d))) {
+                return { valid: false, msg: 'Correo temporal / desechable detectado. Usa un correo real.' };
+            }
+            const isTrusted = trustedProviders.some(p => domain === p);
+            const hasGoodTld = /\.(com|es|net|org|edu|gov|mx|ar|co|uk|de|fr|it|pt|br|cl)$/i.test(domain);
+            if (!hasGoodTld && !isTrusted) {
+                return { valid: false, msg: 'Dominio poco común o sospechoso. Usa Gmail, Hotmail/Outlook, Yahoo, etc.' };
+            }
+            let analysisText = '';
+            if (domain.includes('hotmail') || domain.includes('outlook') || domain.includes('live.com') || domain.includes('msn.com')) {
+                analysisText = 'Análisis: proveedor Microsoft (Hotmail/Outlook) detectado · formato correcto · dominio legítimo';
+            } else if (domain.includes('gmail') || domain.includes('googlemail')) {
+                analysisText = 'Análisis: proveedor Google (Gmail) detectado · formato correcto · dominio legítimo';
+            } else if (isTrusted) {
+                analysisText = 'Análisis: proveedor conocido · formato correcto · dominio legítimo';
+            } else {
+                analysisText = 'Análisis: formato válido · dominio con TLD estándar · no se detectaron patrones de correo temporal';
+            }
+            return { valid: true, msg: analysisText };
+        }
+
+        function showSection(section, btn) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            stopTimer();
+            const app = document.getElementById('app');
+            if (section === 'pdf') {
+                app.innerHTML = `<div class="animate-fade-in"><h2 class="text-xl font-bold mb-4">📄 Pizarra Virtual</h2><div class="iframe-container"><iframe src="${DRIVE_PDF_URL}" width="100%" height="100%" allow="autoplay"></iframe></div></div>`;
+            } else if (section === 'video') {
+                app.innerHTML = `<div class="animate-fade-in"><h2 class="text-xl font-bold mb-4">🎥 Video Clase</h2><div class="iframe-container"><iframe src="${DRIVE_VIDEO_URL}" width="100%" height="100%" allow="autoplay"></iframe></div></div>`;
+            }
+        }
+
+        function prepQuiz(mode, btn) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            stopTimer();
+            state = {
+                currentMode: mode,
+                view: 'quiz_home',
+                studentName: '',
+                studentEmail: '',
+                activeQuestions: [],
+                currentQuestion: 0,
+                score: 0,
+                selectedAnswer: null,
+                isAnswerCorrect: null,
+                emailStatus: null,
+                emailAnalysis: null,
+                emailAnalysisMsg: '',
+                timeLeft: 0
+            };
+            render();
+        }
+
+        function startQuiz() {
+            if (state.currentMode === 'deber') {
+                state.activeQuestions = [...quizData];
+            } else if (state.currentMode === 'evaluacion') {
+                state.activeQuestions = [...quizData]
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 20);
+            } else if (state.currentMode === 'extra') {
+                state.activeQuestions = [...quizDataExtra];
+            }
+            state.view = 'name_input';
+            state.emailAnalysis = null;
+            state.emailAnalysisMsg = '';
+            render();
+        }
+
+        function onEmailInput() {
+            const e = document.getElementById('email-in');
+            if (!e) return;
+            const val = e.value.trim();
+            if (val.length < 5) {
+                state.emailAnalysis = null;
+                state.emailAnalysisMsg = '';
+                updateEmailUI();
+                return;
+            }
+            state.emailAnalysis = 'checking';
+            state.emailAnalysisMsg = 'Analizando correo…';
+            updateEmailUI();
+            clearTimeout(window._emailCheckTimer);
+            window._emailCheckTimer = setTimeout(() => {
+                const result = analyzeEmail(val);
+                state.emailAnalysis = result.valid ? 'valid' : 'invalid';
+                state.emailAnalysisMsg = result.msg;
+                updateEmailUI();
+            }, 600);
+        }
+
+        function updateEmailUI() {
+            const feedback = document.getElementById('email-feedback');
+            const analysis = document.getElementById('email-analysis');
+            const input = document.getElementById('email-in');
+            if (!feedback || !analysis || !input) return;
+            if (state.emailAnalysis === 'checking') {
+                feedback.innerHTML = `<span class="text-slate-500 text-sm flex items-center gap-2"><span class="dot-pulse">●</span> Verificando…</span>`;
+                analysis.innerHTML = `<p class="text-xs text-slate-400 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-red-400', 'border-emerald-400');
+                input.classList.add('border-slate-300');
+            } else if (state.emailAnalysis === 'invalid') {
+                feedback.innerHTML = `<span class="text-red-600 text-sm font-semibold">✗ Correo no válido o inexistente</span>`;
+                analysis.innerHTML = `<p class="text-xs text-red-500/80 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-emerald-400', 'border-slate-300');
+                input.classList.add('border-red-400');
+            } else if (state.emailAnalysis === 'valid') {
+                feedback.innerHTML = `<span class="text-emerald-600 text-sm font-semibold">✓ Correo aceptado</span>`;
+                analysis.innerHTML = `<p class="text-xs text-emerald-600/80 mt-1">${state.emailAnalysisMsg}</p>`;
+                input.classList.remove('border-red-400', 'border-slate-300');
+                input.classList.add('border-emerald-400');
+            } else {
+                feedback.innerHTML = '';
+                analysis.innerHTML = '';
+                input.classList.remove('border-red-400', 'border-emerald-400');
+                input.classList.add('border-slate-300');
+            }
+        }
+
+        function validaDatos() {
+            const n = document.getElementById('name-in').value.trim();
+            const e = document.getElementById('email-in').value.trim();
+            if (n.length <= 2) {
+                alert("Ingresa nombre completo (mínimo 3 caracteres).");
+                return;
+            }
+            const result = analyzeEmail(e);
+            state.emailAnalysis = result.valid ? 'valid' : 'invalid';
+            state.emailAnalysisMsg = result.msg;
+            updateEmailUI();
+            if (!result.valid) return;
+            state.studentName = n;
+            state.studentEmail = e;
+            state.view = 'playing';
+            if (state.currentMode === 'extra') {
+                startTimer();
+            }
+            render();
+        }
+
+        // ---------- TEMPORIZADOR (solo Evaluación / extra) ----------
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function getTimerPhaseClass(remaining) {
+            for (const phase of EVAL_TIMER_PHASES) {
+                if (remaining >= phase.minSeconds) {
+                    return phase.colorClass;
+                }
+            }
+            return EVAL_TIMER_PHASES[EVAL_TIMER_PHASES.length - 1].colorClass;
+        }
+
+        function startTimer() {
+            stopTimer();
+            state.timeLeft = EVAL_TIMER_SECONDS;
+            timerInterval = setInterval(() => {
+                state.timeLeft--;
+                if (state.timeLeft <= 0) {
+                    state.timeLeft = 0;
+                    stopTimer();
+                    state.view = 'results';
+                    render();
+                    enviarCorreo();
+                    return;
+                }
+                const timerEl = document.getElementById('eval-timer');
+                if (timerEl) {
+                    timerEl.textContent = formatTime(state.timeLeft);
+                    timerEl.className = `px-3 py-1.5 rounded-xl border-2 font-black text-sm tabular-nums ${getTimerPhaseClass(state.timeLeft)}`;
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // ---------- LÓGICA SINGLE + MULTI ----------
+        function isMultiQuestion(q) {
+            return q.multi === 'ON';
+        }
+
+        function arraysEqual(a, b) {
+            if (!Array.isArray(a) || !Array.isArray(b)) return false;
+            if (a.length !== b.length) return false;
+            const sa = [...a].sort();
+            const sb = [...b].sort();
+            return sa.every((v, i) => v === sb[i]);
+        }
+
+        function handleAnswer(idx) {
+            if (state.isAnswerCorrect !== null) return;
+            const currentQ = state.activeQuestions[state.currentQuestion];
+            const option = currentQ.options[idx];
+
+            if (isMultiQuestion(currentQ)) {
+                let selected = Array.isArray(state.selectedAnswer) ? [...state.selectedAnswer] : [];
+                const pos = selected.indexOf(option);
+                if (pos > -1) {
+                    selected.splice(pos, 1);
+                } else {
+                    if (selected.length >= currentQ.maxSelect) return;
+                    selected.push(option);
+                }
+                state.selectedAnswer = selected;
+                render();
+            } else {
+                if (state.selectedAnswer !== null) return;
+                state.selectedAnswer = option;
+                state.isAnswerCorrect = (option === currentQ.answer);
+                if (state.isAnswerCorrect) state.score++;
+                render();
+                if (state.isAnswerCorrect) {
+                    setTimeout(() => nextQuestion(), 1000);
+                }
+            }
+        }
+
+        function checkMultiAnswer() {
+            if (state.isAnswerCorrect !== null) return;
+            const currentQ = state.activeQuestions[state.currentQuestion];
+            if (!isMultiQuestion(currentQ)) return;
+            const selected = Array.isArray(state.selectedAnswer) ? state.selectedAnswer : [];
+            if (selected.length === 0) return;
+            const correctAnswers = Array.isArray(currentQ.answer) ? currentQ.answer : [currentQ.answer];
+            state.isAnswerCorrect = arraysEqual(selected, correctAnswers);
+            if (state.isAnswerCorrect) state.score++;
+            render();
+            if (state.isAnswerCorrect) {
+                setTimeout(() => nextQuestion(), 1000);
+            }
+        }
+
+        function nextQuestion() {
+            if (state.currentQuestion + 1 < state.activeQuestions.length) {
+                state.currentQuestion++;
+                state.selectedAnswer = null;
+                state.isAnswerCorrect = null;
+                render();
+            } else {
+                stopTimer();
+                state.view = 'results';
+                render();
+                enviarCorreo();
+            }
+        }
+
+        function enviarCorreo() {
+            if (!state.studentEmail) return;
+            state.emailStatus = 'sending';
+            render();
+            const scorePerc = Math.round((state.score / state.activeQuestions.length) * 100);
+            const totalQ = state.activeQuestions.length;
+            let imageUrl = '';
+            let mensaje = '';
+            if (scorePerc >= 90) {
+                imageUrl = 'https://img.icons8.com/color/128/medal2.png';
+                mensaje = `¡Excelente trabajo, ${state.studentName}! Obtuviste un resultado sobresaliente.`;
+            } else if (scorePerc >= 70) {
+                imageUrl = 'https://img.icons8.com/color/128/diploma.png';
+                mensaje = `¡Muy bien, ${state.studentName}! Has aprobado con un buen resultado.`;
+            } else if (scorePerc >= 50) {
+                imageUrl = 'https://img.icons8.com/color/128/ok.png';
+                mensaje = `Buen esfuerzo, ${state.studentName}. Sigue practicando para mejorar.`;
+            } else {
+                imageUrl = 'https://img.icons8.com/color/128/error.png';
+                mensaje = `Ánimo, ${state.studentName}. Revisa el material y vuelve a intentarlo.`;
+            }
+            const params = {
+                to_name: state.studentName,
+                to_email: state.studentEmail,
+                score: scorePerc,
+                correct_answers: state.score,
+                total_questions: totalQ,
+                mode_name: state.currentMode.toUpperCase(),
+                image_url: imageUrl,
+                mensaje: mensaje,
+                fecha: new Date().toLocaleDateString('es-ES', {
+                    year: 'numeric', month: 'long', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit'
+                })
+            };
+            emailjs.send("service_dhvsi72", "template_cy74x9h", params)
+                .then(() => {
+                    state.emailStatus = 'success';
+                    render();
+                })
+                .catch((err) => {
+                    console.error('Error EmailJS:', err);
+                    state.emailStatus = 'error';
+                    render();
+                });
+        }
+
+        function render() {
+            const app = document.getElementById('app');
+            
+            let modeTitle = '';
+            let modeDesc = '';
+            if (state.currentMode === 'deber') {
+                modeTitle = '📚 Deber';
+                modeDesc = 'Resuelve las 50 preguntas del banco en orden.';
+            } else if (state.currentMode === 'evaluacion') {
+                modeTitle = '📝 Repaso';
+                modeDesc = 'Prueba de 20 preguntas seleccionadas al azar.';
+            } else if (state.currentMode === 'extra') {
+                modeTitle = '📊 Evaluación';
+                modeDesc = 'Resuelve las 16 preguntas de la Evaluación (tiempo límite: 16 min).';
+            }
+            
+            if (state.view === 'quiz_home') {
+                app.innerHTML = `
+                <div class="text-center py-16 animate-fade-in bg-white rounded-[3rem] shadow-xl border">
+                    <h2 class="text-4xl font-black text-slate-800 mb-2">${modeTitle}</h2>
+                    <p class="text-slate-500 mb-8 text-lg">${modeDesc}</p>
+                    <button onclick="startQuiz()" class="bg-emerald-600 text-white px-12 py-5 rounded-2xl font-black text-xl hover:bg-emerald-700 transition-all">
+                        INICIAR
+                    </button>
+                </div>`;
+            }
+
+            if (state.view === 'name_input') {
+                app.innerHTML = `
+                <div class="max-w-md mx-auto bg-white p-10 rounded-[2.5rem] shadow-2xl animate-fade-in">
+                    <h2 class="text-2xl font-black mb-6 text-center">Registro de Estudiante</h2>
+                    <input id="name-in" type="text" placeholder="Nombre y Apellido completo" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl mb-4 focus:border-emerald-500 outline-none">
+                    
+                    <div class="relative mb-1">
+                        <input id="email-in" type="email" placeholder="Correo para recibir nota (Gmail, Hotmail…)" 
+                               class="w-full p-4 bg-slate-50 border border-slate-300 rounded-xl focus:border-emerald-500 outline-none transition-colors"
+                               oninput="onEmailInput()" onblur="onEmailInput()">
+                    </div>
+                    
+                    <div id="email-feedback" class="min-h-[22px] mb-1"></div>
+                    <div id="email-analysis" class="mb-5"></div>
+                    
+                    <button onclick="validaDatos()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-slate-800 transition-all">
+                        ENTRAR AL TEST
+                    </button>
+                    <p class="text-center text-[11px] text-slate-400 mt-4">Se verifica formato y se descartan correos temporales. No se envía nada hasta terminar el test.</p>
+                </div>`;
+                setTimeout(updateEmailUI, 50);
+            }
+
+            if (state.view === 'playing') {
+                const q = state.activeQuestions[state.currentQuestion];
+                const progress = ((state.currentQuestion + 1) / state.activeQuestions.length) * 100;
+                const multi = isMultiQuestion(q);
+                const selected = multi
+                    ? (Array.isArray(state.selectedAnswer) ? state.selectedAnswer : [])
+                    : (state.selectedAnswer ? [state.selectedAnswer] : []);
+
+                const multiHint = multi
+                    ? `<p class="text-sm text-sky-600 font-semibold mb-4">
+                         Selección múltiple · elige ${q.maxSelect} respuesta${q.maxSelect > 1 ? 's' : ''}
+                         ${selected.length > 0 ? `(${selected.length}/${q.maxSelect})` : ''}
+                       </p>`
+                    : '';
+
+                const timerHtml = (state.currentMode === 'extra')
+                    ? `<div id="eval-timer" class="px-3 py-1.5 rounded-xl border-2 font-black text-sm tabular-nums ${getTimerPhaseClass(state.timeLeft)}">
+                           ${formatTime(state.timeLeft)}
+                       </div>`
+                    : '';
+
+                app.innerHTML = `
+                <div class="animate-fade-in">
+                    <div class="flex justify-between items-center mb-6 px-4 gap-4">
+                        <span class="font-black text-emerald-600">${state.currentQuestion + 1} / ${state.activeQuestions.length}</span>
+                        <div class="flex-1 max-w-xs bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full transition-all" style="width:${progress}%"></div>
+                        </div>
+                        ${timerHtml}
+                    </div>
+                    <div class="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-xl border">
+                        <h2 class="text-2xl font-bold text-slate-800 mb-2 leading-tight">${q.question}</h2>
+                        ${multiHint}
+                        <div class="grid gap-3">
+                            ${q.options.map((opt, idx) => {
+                                let style = "border-slate-100 bg-slate-50 hover:border-emerald-200";
+                                const isSelected = selected.includes(opt);
+
+                                if (state.isAnswerCorrect !== null) {
+                                    if (multi) {
+                                        const correctSet = Array.isArray(q.answer) ? q.answer : [q.answer];
+                                        if (correctSet.includes(opt) && isSelected) {
+                                            style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                        } else if (isSelected && !correctSet.includes(opt)) {
+                                            style = "border-red-500 bg-red-100 text-red-800";
+                                        } else if (correctSet.includes(opt) && !isSelected) {
+                                            style = "border-emerald-300 bg-emerald-50 text-emerald-700";
+                                        }
+                                    } else {
+                                        if (opt === q.answer) {
+                                            style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                        } else if (isSelected) {
+                                            style = "border-red-500 bg-red-100 text-red-800";
+                                        }
+                                    }
+                                } else if (isSelected) {
+                                    if (multi) {
+                                        style = "border-sky-400 bg-sky-100 text-sky-800";
+                                    } else {
+                                        style = "border-emerald-500 bg-emerald-100 text-emerald-800";
+                                    }
+                                }
+
+                                return `<button onclick="handleAnswer(${idx})" 
+                                            class="p-5 text-left border-2 rounded-xl font-bold transition-all ${style}">
+                                            ${opt}
+                                        </button>`;
+                            }).join('')}
+                        </div>
+
+                        ${multi && state.isAnswerCorrect === null ? `
+                            <button onclick="checkMultiAnswer()" 
+                                class="mt-6 w-full py-4 rounded-xl font-bold transition-all
+                                ${selected.length === q.maxSelect 
+                                    ? 'bg-sky-600 text-white hover:bg-sky-700' 
+                                    : 'bg-slate-200 text-slate-400 cursor-not-allowed'}"
+                                ${selected.length !== q.maxSelect ? 'disabled' : ''}>
+                                Comprobar respuesta (${selected.length}/${q.maxSelect})
+                            </button>
+                        ` : ''}
+
+                        ${state.selectedAnswer !== null && state.isAnswerCorrect === false ? `
+                            <div class="mt-6 p-5 bg-amber-50 border border-amber-200 rounded-xl">
+                                <p class="font-bold text-amber-800 mb-2">Explicación:</p>
+                                <p class="text-slate-700">${q.explanation}</p>
+                            </div>
+                            <button onclick="nextQuestion()" class="mt-6 w-full bg-emerald-600 text-white py-4 rounded-xl font-bold hover:bg-emerald-700 transition-all">
+                                Siguiente pregunta
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>`;
+            }
+
+            if (state.view === 'results') {
+                const scorePerc = Math.round((state.score / state.activeQuestions.length) * 100);
+                app.innerHTML = `
+                <div class="max-w-md mx-auto text-center animate-fade-in bg-white p-12 rounded-[3rem] shadow-2xl">
+                    <h2 class="text-2xl font-black mb-2">${state.studentName}</h2>
+                    <p class="text-slate-400 uppercase text-xs font-bold mb-6">${state.currentMode}</p>
+                    <div class="text-7xl font-black text-emerald-600 mb-4">${scorePerc}%</div>
+                    <p class="text-lg font-bold text-slate-700 mb-10">${state.score} / ${state.activeQuestions.length} correctas</p>
+                    <button onclick="location.reload()" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold">VOLVER AL INICIO</button> 
+                    <p class="mt-6 text-xs font-bold text-slate-400"> 
+                        ${state.emailStatus === 'success' ? '✅ Nota e imagen enviadas al correo' : 
+                          state.emailStatus === 'error' ? '⚠️ Error al enviar nota e imagen' : 
+                          '⏳ Enviando nota e imagen al correo...'}
+                    </p>
+                </div>`;
+            }
+        }
+        render();
+    </script>
+</body>
+</html>
